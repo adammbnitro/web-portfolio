@@ -535,7 +535,7 @@ h1 {
 .project-preview {
   position: relative;
   min-height: 0;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border: 1px solid var(--border);
   background:
@@ -632,6 +632,26 @@ h1 {
   font-size: 0.88rem;
 }
 
+.project-actions {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+}
+
+.project-actions:has(button) a {
+  margin-inline-start: auto;
+}
+
+button.project-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
 .project-status {
   display: inline-flex;
   min-height: 44px;
@@ -641,6 +661,167 @@ h1 {
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
+}
+
+html:has(.comparison-dialog) {
+  scrollbar-gutter: stable;
+}
+
+html:has(.comparison-dialog[open]) {
+  overflow: hidden;
+}
+
+.comparison-dialog {
+  width: min(72rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.comparison-dialog::backdrop {
+  background: rgb(0 0 0 / 0.7);
+}
+
+.comparison-panel {
+  padding: clamp(12px, 2.5vw, 28px);
+}
+
+.comparison-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.comparison-header h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 3vw, 1.85rem);
+  font-weight: 500;
+}
+
+.comparison-close {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 1.4rem;
+}
+
+.comparison-close:hover {
+  background: var(--surface-hover);
+}
+
+.comparison-stage {
+  --comparison-position: 50%;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bg);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.comparison-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  object-fit: cover;
+  object-position: center top;
+  pointer-events: none;
+}
+
+.comparison-before {
+  clip-path: inset(0 calc(100% - var(--comparison-position)) 0 0);
+}
+
+.comparison-label {
+  position: absolute;
+  top: 8px;
+  padding: 3px 7px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.75rem;
+}
+
+.comparison-label-before {
+  left: 8px;
+}
+
+.comparison-label-after {
+  right: 8px;
+}
+
+.comparison-all-before .comparison-label-after,
+.comparison-all-after .comparison-label-before {
+  visibility: hidden;
+}
+
+.comparison-divider {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.comparison-divider::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--comparison-position);
+  width: 1px;
+  background: #fff;
+  box-shadow: 0 0 2px #000;
+  content: "";
+}
+
+.comparison-handle {
+  position: absolute;
+  top: 50%;
+  left: clamp(20px, var(--comparison-position), calc(100% - 20px));
+  display: grid;
+  width: 36px;
+  height: 36px;
+  transform: translate(-50%, -50%);
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.comparison-handle svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.comparison-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.comparison-stage:has(.comparison-range:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
 }
 
 .service-grid {

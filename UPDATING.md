@@ -2,24 +2,27 @@
 
 ## How to add a portfolio project
 
-1. Add an optimised screenshot to `assets/projects/`.
+1. Add an optimised 16:9 screenshot to `assets/projects/`. WebP works well for screenshots.
 2. Open `js/projects.js`.
-3. Copy an existing project object, including its surrounding `{ }` and comma.
-4. Change its `name`, `type`, `image`, `url`, and `status` values.
+3. Copy an existing project object inside the list and separate the objects with a comma.
+4. Update the name and type, and set `image` to the screenshot path. For a normal project, omit `beforeImage`.
 5. Save the file and refresh the website.
 
-For a live project, add the full website address to `url` and leave `status` empty:
+To add or change a live link, set `url` to the full website address including `https://`. To turn a demo into a completed project, change `status: "Demo build"` to `status: ""`. Keep `url` empty while the live address is unknown.
+
+### Add a before/after comparison
+
+Set `image` to the AFTER screenshot and `beforeImage` to the BEFORE screenshot. Use the same viewport proportions and export both images at identical 16:9 dimensions. If one capture is taller, resize both proportionally to the same width and crop only the bottom of the taller capture. The AFTER image also appears on the gallery card.
 
 ```js
-url: "https://example.com",
-status: ""
-```
-
-For a demo or in-progress project, leave `url` empty and describe its state in `status`:
-
-```js
-url: "",
-status: "Demo build"
+{
+  name: "The Judo Factory",
+  type: "Client website",
+  image: "assets/projects/judo/judo-after-viewport.webp",
+  beforeImage: "assets/projects/judo/judo-before-viewport.webp",
+  url: "https://www.thejudofactory.com",
+  status: ""
+}
 ```
 
 ## Other common changes

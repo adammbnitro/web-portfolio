@@ -224,5 +224,26 @@
       <a href="#about">Back to top <span aria-hidden="true">↑</span></a>
     </footer>
   </main>
+
+  <dialog class="comparison-dialog" id="project-comparison" aria-labelledby="comparison-title">
+    <div class="comparison-panel">
+      <header class="comparison-header">
+        <h2 id="comparison-title"></h2>
+        <button class="comparison-close" type="button" aria-label="Close comparison" autofocus>×</button>
+      </header>
+      <div class="comparison-stage">
+        <img class="comparison-after" alt="" decoding="async">
+        <img class="comparison-before" alt="" decoding="async">
+        <span class="comparison-label comparison-label-before" aria-hidden="true">Before</span>
+        <span class="comparison-label comparison-label-after" aria-hidden="true">After</span>
+        <div class="comparison-divider" aria-hidden="true">
+          <span class="comparison-handle">
+            <svg viewBox="0 0 24 16" focusable="false"><path d="m8 4-4 4 4 4m8-8 4 4-4 4"/></svg>
+          </span>
+        </div>
+        <input class="comparison-range" type="range" min="0" max="100" value="50" aria-label="Before and after comparison">
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

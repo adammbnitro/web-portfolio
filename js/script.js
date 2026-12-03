@@ -43,23 +43,42 @@ function addFallbackPreview(preview, project) {
   preview.setAttribute("aria-label", `Preview for ${project.name}`);
 }
 
-function createProjectCard(project) {
+function addProjectActionLabel(action, label) {
+  const arrow = document.createElement("span");
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.textContent = "↗";
+  action.append(label, arrow);
+}
+
+function getProjectUrl(value) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:" || url.protocol === "http:") return url.href;
+  } catch {
+    // An unfinished URL field should not create a broken link.
+  }
+  return null;
+}
+
+function createProjectCard(project, openComparison) {
   const card = document.createElement("article");
   card.className = "project-card";
 
   const preview = document.createElement("div");
   preview.className = "project-preview";
+  const hasComparison = Boolean(project.image && project.beforeImage);
 
   if (project.image) {
     const image = document.createElement("img");
     image.className = "project-image";
-    image.src = project.image;
     image.alt = `${project.name} website preview`;
     image.width = 800;
-    image.height = 600;
+    image.height = 450;
     image.loading = "lazy";
     image.decoding = "async";
     image.addEventListener("error", () => addFallbackPreview(preview, project), { once: true });
+    image.src = project.image;
     preview.append(image);
   } else {
     addFallbackPreview(preview, project);
@@ -76,28 +95,42 @@ function createProjectCard(project) {
   details.append(name, type);
   info.append(details);
 
-  if (project.url && !project.status) {
-    const link = document.createElement("a");
-    link.className = "project-link";
-    link.href = project.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.setAttribute("aria-label", `Visit the ${project.name} live website`);
-    link.append("Live website ");
+  const actions = document.createElement("div");
+  actions.className = "project-actions";
 
-    const arrow = document.createElement("span");
-    arrow.setAttribute("aria-hidden", "true");
-    arrow.textContent = "↗";
-    link.append(arrow);
-    info.append(link);
-  } else if (project.status) {
+  if (hasComparison) {
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "project-link";
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.setAttribute("aria-controls", "project-comparison");
+    trigger.setAttribute("aria-label", `Before / After comparison for ${project.name}`);
+    addProjectActionLabel(trigger, "Before / After");
+    trigger.addEventListener("click", () => openComparison(project, trigger));
+    actions.append(trigger);
+  }
+
+  if (project.status) {
     const status = document.createElement("span");
     status.className = "project-status";
     status.textContent = project.status;
     status.setAttribute("aria-label", `${project.name} status: ${project.status}`);
-    info.append(status);
+    actions.append(status);
   }
 
+  const liveUrl = getProjectUrl(project.url);
+  if (liveUrl) {
+    const link = document.createElement("a");
+    link.className = "project-link";
+    link.href = liveUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.setAttribute("aria-label", `Visit the ${project.name} live website`);
+    addProjectActionLabel(link, "Live website");
+    actions.append(link);
+  }
+
+  if (actions.childElementCount) info.append(actions);
   card.append(preview, info);
   return card;
 }
@@ -107,7 +140,71 @@ function renderProjects() {
   const projects = window.PORTFOLIO_PROJECTS;
   if (!grid || !Array.isArray(projects)) return;
 
-  grid.replaceChildren(...projects.map(createProjectCard));
+  const openComparison = initProjectComparison();
+  grid.replaceChildren(...projects.map((project) => createProjectCard(project, openComparison)));
+}
+
+function initProjectComparison() {
+  const dialog = document.querySelector("#project-comparison");
+  const title = dialog.querySelector("#comparison-title");
+  const closeButton = dialog.querySelector(".comparison-close");
+  const stage = dialog.querySelector(".comparison-stage");
+  const before = stage.querySelector(".comparison-before");
+  const after = stage.querySelector(".comparison-after");
+  const range = stage.querySelector(".comparison-range");
+  let trigger;
+  let startedOutside = false;
+
+  const updateComparison = () => {
+    const value = range.valueAsNumber;
+    // Set one CSS property through CSSOM so the stylesheet can clip both layers.
+    stage.style.setProperty("--comparison-position", `${value}%`);
+    range.setAttribute("aria-valuetext", `${value}% before, ${100 - value}% after`);
+    stage.classList.toggle("comparison-all-before", value === 100);
+    stage.classList.toggle("comparison-all-after", value === 0);
+  };
+
+  const moveDivider = (event) => {
+    const { left, width } = stage.getBoundingClientRect();
+    range.valueAsNumber = Math.max(0, Math.min(100, Math.round((event.clientX - left) / width * 100)));
+    updateComparison();
+  };
+
+  range.addEventListener("input", updateComparison);
+  stage.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    range.focus({ preventScroll: true });
+    stage.setPointerCapture(event.pointerId);
+    moveDivider(event);
+  });
+  stage.addEventListener("pointermove", (event) => {
+    if (stage.hasPointerCapture(event.pointerId)) moveDivider(event);
+  });
+
+  closeButton.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("pointerdown", (event) => {
+    startedOutside = event.target === dialog;
+  });
+  dialog.addEventListener("click", (event) => {
+    if (startedOutside && event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("close", () => {
+    trigger?.focus({ preventScroll: true });
+  });
+
+  return (project, button) => {
+    trigger = button;
+    startedOutside = false;
+    title.textContent = project.name;
+    before.alt = `Previous ${project.name} homepage`;
+    after.alt = `Redesigned ${project.name} homepage`;
+    before.src = project.beforeImage;
+    after.src = project.image;
+    range.value = "50";
+    updateComparison();
+    dialog.showModal();
+  };
 }
 
 function initMobileNavigation() {

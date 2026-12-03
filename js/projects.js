@@ -1,17 +1,11 @@
 // Add, remove or reorder portfolio projects in this list.
 window.PORTFOLIO_PROJECTS = [
   {
-    name: "Omar’s Driving School",
+    name: "The Judo Factory",
     type: "Client website",
-    // Add the optimised screenshot path when the final project image is available.
-    image: "",
-    url: "",
-    status: "Demo build",
-    // Used only while there is no screenshot, preserving the current preview design.
-    preview: {
-      label: "Driving tuition",
-      heading: "Learn with confidence.",
-      action: "Book a lesson"
-    }
+    image: "assets/projects/judo/judo-after-viewport.webp",
+    beforeImage: "assets/projects/judo/judo-before-viewport.webp",
+    url: "https://www.thejudofactory.com",
+    status: ""
   }
 ];
